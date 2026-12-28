@@ -1,0 +1,244 @@
+/* ==========================================================================
+   Ortak Responsive Katmanı — Mobil, Tablet ve Akıllı Tahta Uyumluluğu
+   Tüm etkileşimli etkinlikler (etkinlik_1 .. etkinlik_6) için ortak kurallar
+   ========================================================================== */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+}
+
+html,
+body {
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: contain;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+/* Dinamik viewport desteği (iOS/Android WebView kırpmalarını önler) */
+.min-h-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.h-screen {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Dokunmatik ekranlarda rahat dokunma hedefi */
+button,
+.game-card,
+.option-card,
+.tile-card,
+.level-card-wrapper {
+  touch-action: manipulation;
+}
+
+/* iOS/Capacitor ortamında etkinlik içi tam ekran düğmelerini gizle */
+@supports (-webkit-touch-callout: none) {
+  #btnFullscreen,
+  #btn-fullscreen,
+  #ninjaFullscreenBtn,
+  #truckFullscreenBtn,
+  button[onclick*="Fullscreen"] {
+    display: none !important;
+  }
+}
+
+/* ==================== MOBİL DİKEY (<= 640px) ==================== */
+@media (max-width: 640px) {
+  html {
+    font-size: 14.5px;
+  }
+
+  /* Küçük telefonlarda dikey taşmaların kesilmesini önle */
+  body,
+  #portal-home,
+  #mainMenuView,
+  #view-menu,
+  #view-e1,
+  #view-e2 {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Etkinlik 3 & 6 gibi tam ekran flex sayfalarda küçük ekranda kaydırmaya izin ver */
+  body#main-body,
+  body.pastel-bg {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+  }
+
+  body#main-body main,
+  body.pastel-bg main {
+    overflow-y: auto !important;
+  }
+
+  /* Etkinlik 4 oyun alanları (canvas/hareketli oyun) tam ekran sabit kalsın */
+  #ninjaGameView,
+  #truckGameView {
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  /* Etkinlik 4 & 6 ana menü kartları mobilde aşırı uzun olmasın */
+  #btnStartNinja,
+  #btnStartTruck {
+    min-height: 220px !important;
+    padding: 1.25rem !important;
+  }
+
+  .game-card {
+    min-height: auto !important;
+    padding: 1.15rem !important;
+  }
+
+  /* Video etkinliklerinde seçenekler videonun altında rahatça görünsün */
+  video {
+    max-height: 38dvh;
+    width: 100%;
+    object-fit: contain;
+    background: #0f172a;
+  }
+
+  #v1-studentView,
+  #v2-studentView {
+    min-height: auto !important;
+  }
+
+  /* Etkinlik 5 Vue kartları */
+  #view-e2 #app {
+    width: 100% !important;
+    height: 100dvh !important;
+  }
+
+  /* Dokunma hedefleri en az 44px */
+  button {
+    min-height: 40px;
+  }
+}
+
+/* ==================== MOBİL YATAY (Landscape - Kısa Yükseklik) ==================== */
+@media (max-height: 520px) and (orientation: landscape) {
+  html {
+    font-size: 13.5px;
+  }
+
+  body,
+  body#main-body,
+  body.pastel-bg {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #ninjaGameView,
+  #truckGameView {
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  #btnStartNinja,
+  #btnStartTruck {
+    min-height: 200px !important;
+    padding: 1rem !important;
+  }
+
+  video {
+    max-height: 52dvh;
+  }
+}
+
+/* ==================== TABLET (641px - 1279px) ==================== */
+@media (min-width: 641px) and (max-width: 1279px) {
+  html {
+    font-size: 16px;
+  }
+
+  body#main-body,
+  body.pastel-bg {
+    min-height: 100dvh;
+  }
+
+  #btnStartNinja,
+  #btnStartTruck {
+    min-height: 320px !important;
+  }
+
+  button,
+  .option-card,
+  .tile-card {
+    min-height: 46px;
+  }
+
+  video {
+    max-height: 50dvh;
+  }
+}
+
+/* ==================== AKILLI TAHTA / GENİŞ EKRAN (1440px+) ==================== */
+@media (min-width: 1440px) {
+  /* Tailwind rem tabanlı olduğu için tüm yazı, buton ve boşluklar orantılı büyür */
+  html {
+    font-size: 18px;
+  }
+
+  .max-w-4xl {
+    max-width: 66rem;
+  }
+
+  .max-w-5xl {
+    max-width: 76rem;
+  }
+
+  .max-w-6xl {
+    max-width: 86rem;
+  }
+
+  button,
+  .option-card,
+  .tile-card,
+  .game-card {
+    min-height: 52px;
+  }
+}
+
+/* 1920x1080 Full HD ve 4K Akıllı Tahtalar */
+@media (min-width: 1920px) {
+  html {
+    font-size: 20px;
+  }
+
+  .max-w-4xl {
+    max-width: 72rem;
+  }
+
+  .max-w-5xl {
+    max-width: 84rem;
+  }
+
+  .max-w-6xl {
+    max-width: 96rem;
+  }
+}
+
+@media (min-width: 2560px) {
+  html {
+    font-size: 22px;
+  }
+}

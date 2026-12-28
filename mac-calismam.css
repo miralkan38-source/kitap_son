@@ -1,0 +1,618 @@
+/* ==========================================================================
+   Mac Pro — "Çalışmam" Paneli (Karne · Tekrar · Kelime Kumbarası)
+   Yalnızca mac-studio.html tarafından yüklenir; diğer platformlara dokunmaz.
+   ========================================================================== */
+
+/* Sol Aşağı Yüzen "Çalışmam" Butonu */
+.mc-fab-btn {
+  position: fixed;
+  left: 16px;
+  bottom: calc(var(--dock-h, 68px) + 14px);
+  z-index: 34;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(194, 24, 106, 0.28);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #9d174d;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(157, 23, 77, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.mc-fab-btn:hover {
+  transform: translateY(-2px);
+  background: #fff1f5;
+  box-shadow: 0 12px 28px rgba(157, 23, 77, 0.22);
+}
+
+.mc-fab-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.mc-fab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mc-fab-badge.hidden {
+  display: none;
+}
+
+/* Yeni Kelime Kumbarası Bildirimi (Toast) */
+.mc-toast {
+  position: fixed;
+  left: 16px;
+  bottom: calc(var(--dock-h, 68px) + 64px);
+  z-index: 38;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.mc-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Arka Plan & Ana Panel */
+.mc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  background: rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  animation: mcFadeIn 0.18s ease;
+}
+
+.mc-backdrop.hidden {
+  display: none !important;
+}
+
+@keyframes mcFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.mc-panel {
+  width: min(500px, 94vw);
+  height: 100%;
+  background: #ffffff;
+  box-shadow: 18px 0 56px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: mcSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mcSlideIn {
+  from { transform: translateX(-28px); opacity: 0.7; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+/* Üst Bölüm (Görseldeki Sade Tasarım: Kapat + 3 Sekme) */
+.mc-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #ffffff;
+}
+
+.mc-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mc-close-pill {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.mc-close-pill:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.mc-header-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.mc-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mc-tab {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.mc-tab:hover:not(.active) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.mc-tab.active {
+  background: #b81d69;
+  border-color: #b81d69;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(184, 29, 105, 0.25);
+}
+
+.mc-tab-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+}
+
+.mc-tab.active .mc-tab-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+/* İçerik Gövdesi */
+.mc-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Son Kaldığın Sayfa Kartı */
+.mc-resume-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 100%);
+  border: 1px solid #fbcfe8;
+}
+
+.mc-resume-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mc-resume-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #9d174d;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.mc-resume-page {
+  font-size: 16px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.mc-action-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.mc-action-btn:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.mc-action-btn.primary {
+  background: #b81d69;
+  border-color: #b81d69;
+  color: #ffffff;
+}
+
+.mc-action-btn.primary:hover {
+  background: #9d1758;
+}
+
+/* Karne — Bölüm İlerleme Satırı (Görseldeki Düzen) */
+.mc-section-row {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mc-section-row:last-child {
+  border-bottom: none;
+}
+
+.mc-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mc-section-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.mc-section-ratio {
+  font-weight: 500;
+  color: #374151;
+}
+
+.mc-progress-track {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  overflow: hidden;
+}
+
+.mc-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #ef4444;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mc-progress-fill.mid {
+  background: #f59e0b;
+}
+
+.mc-progress-fill.done {
+  background: #10b981;
+}
+
+.mc-section-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mc-section-note {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* Tekrar Sekmesi — Yanlış Etkinlik Kartları */
+.mc-retry-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mc-retry-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mc-retry-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #881337;
+}
+
+.mc-retry-sub {
+  font-size: 12.5px;
+  color: #be123c;
+  margin-top: 2px;
+}
+
+.mc-retry-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mc-empty-box {
+  padding: 36px 20px;
+  text-align: center;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  color: #475569;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.mc-empty-icon {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+/* Kelime Kumbarası Sekmesi */
+.mc-kumbara-banner {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fefce8 0%, #fff7ed 100%);
+  border: 1px solid #fde68a;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mc-kumbara-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mc-kumbara-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #92400e;
+}
+
+.mc-kumbara-count {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.mc-quiz-launch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mc-quiz-launch-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #78350f;
+}
+
+.mc-qcount-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid #f59e0b;
+  background: #ffffff;
+  color: #b45309;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mc-qcount-btn:hover:not(:disabled) {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.mc-qcount-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mc-kumbara-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mc-kword-card {
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mc-kword-ar {
+  font-family: 'Tajawal', 'Arakom', 'Geeza Pro', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  direction: rtl;
+}
+
+.mc-kword-tr {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.mc-kword-page {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Kumbara İçi Quiz Görünümü */
+.mc-quiz-box {
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: #f8faff;
+  border: 1px solid #dbeafe;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.mc-quiz-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.mc-quiz-word {
+  font-family: 'Tajawal', 'Arakom', 'Geeza Pro', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: #0f172a;
+  direction: rtl;
+  padding: 8px 0;
+}
+
+.mc-quiz-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-quiz-opt {
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mc-quiz-opt:hover:not(:disabled) {
+  border-color: #b81d69;
+  background: #fdf2f8;
+}
+
+.mc-quiz-opt.correct {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
+.mc-quiz-opt.wrong {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+/* ==================== MOBİL & TABLET UYUMLULUĞU (iOS / Android) ==================== */
+@media (max-width: 640px) {
+  .mc-fab-btn {
+    left: max(10px, env(safe-area-inset-left, 0px));
+    bottom: calc(var(--dock-h, 68px) + env(safe-area-inset-bottom, 0px) + 10px);
+    height: 38px;
+    padding: 0 13px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .mc-toast {
+    left: max(10px, env(safe-area-inset-left, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--dock-h, 68px) + env(safe-area-inset-bottom, 0px) + 56px);
+  }
+  .mc-panel {
+    width: 100vw;
+    max-width: 100vw;
+  }
+  .mc-header {
+    padding: calc(14px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 12px max(14px, env(safe-area-inset-left, 0px));
+  }
+  .mc-tab {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+  .mc-body {
+    padding: 14px max(14px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  }
+}
